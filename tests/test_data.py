@@ -18,7 +18,8 @@ def _make_json(path: Path, subtype: str = "major-damage"):
 
 
 def test_mask_rendering(tmp_path):
-    label = tmp_path / "x_post_0000.json"; _make_json(label, "destroyed")
+    label = tmp_path / "x_post_0000.json"
+    _make_json(label, "destroyed")
     mask = render_building_mask(label, 64, 64, damage=True)
     assert int(mask[20,20]) == DAMAGE_TO_CLASS["destroyed"]
     build = render_building_mask(label, 64, 64, damage=False)
@@ -26,7 +27,9 @@ def test_mask_rendering(tmp_path):
 
 
 def test_discover_pairs(tmp_path):
-    root = tmp_path / "xbd"; (root/"train"/"images").mkdir(parents=True); (root/"train"/"labels").mkdir(parents=True)
+    root = tmp_path / "xbd"
+    (root/"train"/"images").mkdir(parents=True)
+    (root/"train"/"labels").mkdir(parents=True)
     for phase in ["pre", "post"]:
         Image.fromarray(np.zeros((64,64,3), np.uint8)).save(root/"train"/"images"/f"disaster-a_00000001_{phase}_disaster.png")
         _make_json(root/"train"/"labels"/f"disaster-a_00000001_{phase}_disaster.json", "no-damage" if phase=="pre" else "major-damage")
@@ -48,7 +51,9 @@ def test_split_rejects_disaster_assigned_to_multiple_splits():
 
 def test_random_crop_repeats_each_training_image_configurably(tmp_path):
     from src.data.dataset import XBDPairDataset
-    root = tmp_path / "xbd"; (root / "images").mkdir(parents=True); (root / "labels").mkdir(parents=True)
+    root = tmp_path / "xbd"
+    (root / "images").mkdir(parents=True)
+    (root / "labels").mkdir(parents=True)
     for phase in ["pre", "post"]:
         Image.fromarray(np.zeros((64, 64, 3), np.uint8)).save(root / "images" / f"d_00000001_{phase}_disaster.png")
         _make_json(root / "labels" / f"d_00000001_{phase}_disaster.json")
