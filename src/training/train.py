@@ -38,7 +38,8 @@ def run_epoch(model, loader, criterion, optimizer, device, scaler=None, train=Tr
                     scaler.scale(losses["total"]).backward()
                     scaler.unscale_(optimizer)
                     torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip_norm)
-                    scaler.step(optimizer); scaler.update()
+                    scaler.step(optimizer)
+                    scaler.update()
                 else:
                     losses["total"].backward()
                     torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip_norm)
@@ -63,14 +64,19 @@ def collect_validation(model, loader, device, max_calibration_pixels: int = 100_
         dpred = out["damage_logits"].argmax(1).cpu().numpy()
         dtgt = batch["damage"].numpy()
         inter, union, ppos, tpos = update_binary_counts(bpred, btgt)
-        b_inter += inter; b_union += union; b_pred_pos += ppos; b_target_pos += tpos
+        b_inter += inter
+        b_union += union
+        b_pred_pos += ppos
+        b_target_pos += tpos
         damage_cm = update_damage_confusion(damage_cm, dpred, dtgt, 5)
         if collected < max_calibration_pixels:
             flat_logits = out["damage_logits"].cpu().permute(0, 2, 3, 1).reshape(-1, out["damage_logits"].shape[1])
             flat_labels = batch["damage"].cpu().reshape(-1)
             take = min(max_calibration_pixels - collected, flat_labels.numel())
             idx = torch.linspace(0, flat_labels.numel() - 1, take).long() if take > 1 else torch.zeros(1, dtype=torch.long)
-            cal_logits.append(flat_logits[idx]); cal_labels.append(flat_labels[idx]); collected += take
+            cal_logits.append(flat_logits[idx])
+            cal_labels.append(flat_labels[idx])
+            collected += take
     result = {}
     result.update(binary_scores_from_counts(b_inter, b_union, b_pred_pos, b_target_pos))
     result.update(damage_scores_from_confusion_matrix(damage_cm))
@@ -117,7 +123,8 @@ def main() -> None:
     best = -float("inf")
     bad_epochs = 0
     history = []
-    out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     for epoch in range(cfg["training"]["epochs"]):
         grad_clip = float(cfg["training"].get("grad_clip_norm", 1.0))
@@ -132,7 +139,8 @@ def main() -> None:
         print(json.dumps(row, indent=2))
         torch.save({"model_state": model.state_dict(), "epoch": epoch + 1, "config": cfg, "metrics": metrics, "model_type": args.model}, out_dir / "last.pt")
         if score > best:
-            best = score; bad_epochs = 0
+            best = score
+            bad_epochs = 0
             torch.save({"model_state": model.state_dict(), "epoch": epoch + 1, "config": cfg, "metrics": metrics, "model_type": args.model}, out_dir / "best.pt")
         else:
             bad_epochs += 1

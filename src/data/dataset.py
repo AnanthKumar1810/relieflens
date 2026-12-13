@@ -124,14 +124,20 @@ class XBDPairDataset(Dataset):
         if self.augment:
             if self.paired_rotate90 and random.random() < 0.5:
                 k = random.randint(1, 3)
-                pre = np.rot90(pre, k).copy(); post = np.rot90(post, k).copy()
-                building = np.rot90(building, k).copy(); damage = np.rot90(damage, k).copy()
+                pre = np.rot90(pre, k).copy()
+                post = np.rot90(post, k).copy()
+                building = np.rot90(building, k).copy()
+                damage = np.rot90(damage, k).copy()
             if random.random() < 0.5:
-                pre = np.flip(pre, axis=1).copy(); post = np.flip(post, axis=1).copy()
-                building = np.flip(building, axis=1).copy(); damage = np.flip(damage, axis=1).copy()
+                pre = np.flip(pre, axis=1).copy()
+                post = np.flip(post, axis=1).copy()
+                building = np.flip(building, axis=1).copy()
+                damage = np.flip(damage, axis=1).copy()
             if random.random() < 0.5:
-                pre = np.flip(pre, axis=0).copy(); post = np.flip(post, axis=0).copy()
-                building = np.flip(building, axis=0).copy(); damage = np.flip(damage, axis=0).copy()
+                pre = np.flip(pre, axis=0).copy()
+                post = np.flip(post, axis=0).copy()
+                building = np.flip(building, axis=0).copy()
+                damage = np.flip(damage, axis=0).copy()
 
         pre_t = torch.from_numpy(_normalize(pre, self.normalize).transpose(2, 0, 1)).float()
         post_t = torch.from_numpy(_normalize(post, self.normalize).transpose(2, 0, 1)).float()

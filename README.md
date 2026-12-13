@@ -1,5 +1,11 @@
 # ReliefLens — Calibrated Disaster-Damage Triage from Satellite Imagery
 
+## Review the project
+
+**Open the synthetic damage review.** Follow the dashboard section and generate the synthetic example with `python -m src.dashboard.demo --out outputs/demo` after setup. Review aligned images, compare the change evidence and check uncertainty before using a triage suggestion.
+
+[Dashboard instructions](#dashboard) · [Validation](docs/VALIDATION.md) · [Tests](tests/)
+
 ReliefLens is a two-image, Siamese change-detection system for prioritizing post-disaster building damage for human review. It uses paired pre/post satellite imagery and xBD-style building polygons/damage labels rather than manually invented visual evidence.
 
 **Safety/decision boundary:** ReliefLens is decision support. It does not replace analysts and should not make autonomous emergency-response decisions.
